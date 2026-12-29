@@ -1,3 +1,5 @@
+
+
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Mine VR</title>
 <style>body{margin:0;background:#000}</style>
@@ -63,12 +65,12 @@ const hands = [];
 for(let i=0;i<2;i++){
   const ctrl = renderer.xr.getController(i);
   const pick = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.03,0.5), new THREE.MeshStandardMaterial({color:0x8b5a2b}));
-  handle.position.z = -0.15;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.05,0.05), new THREE.MeshStandardMaterial({color:0xb0bec5}));
+  const handle = new THREE.Mesh(new THREE.SphereGeometry(0.09,16,12), new THREE.MeshStandardMaterial({color:0x5d4037}));
+  handle.position.z = 0;
+  const head = new THREE.Object3D();
   head.position.z = -0.4;
   pick.add(handle, head);
-  const tip = new THREE.Object3D(); tip.position.set(0,0,-0.4); pick.add(tip);
+  const tip = new THREE.Object3D(); tip.position.set(0,0,0); pick.add(tip);
   ctrl.add(pick); rig.add(ctrl);
   const hand = {ctrl, tip, prevTip:new THREE.Vector3(), prevLocal:new THREE.Vector3(), ready:false, gamepad:null};
   ctrl.addEventListener('connected', e => { hand.gamepad = e.data.gamepad; });
@@ -92,7 +94,7 @@ renderer.setAnimationLoop(() => {
     if(h.ready){
       delta.copy(local).sub(h.prevLocal);
       const handY = rig.position.y + local.y;
-      if(handY < 0.12){ push.add(delta); touching++; }
+      if(handY < 0.55){ push.add(delta); touching++; }
     }
     h.prevLocal.copy(local); h.ready = true;
 
@@ -118,7 +120,7 @@ renderer.setAnimationLoop(() => {
   }
 
   if(touching > 0){
-    push.multiplyScalar(-1/touching);
+    push.multiplyScalar(-1.8/touching);
     rig.position.add(push);
     vel.copy(push).multiplyScalar(1/dt);
     if(vel.length() > 12) vel.setLength(12);
@@ -137,5 +139,4 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 </script></body></html>
-
 
