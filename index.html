@@ -146,7 +146,7 @@ renderer.setAnimationLoop(()=>{
  const hipY=Math.max(cp.y-0.7,0.3);
  
  const rx=Math.cos(yaw),rz=-Math.sin(yaw);
- hands.forEach((h,i)=>{h.ctrl.getWorldPosition(h.wp);const side=((h.wp.x-cp.x)*rx+(h.wp.z-cp.z)*rz)>=0?1:-1;sh.set(cp.x+rx*0.25*side,cp.y-0.22,cp.z+rz*0.25*side);limb(arms[i],sh,h.wp);});
+ hands.forEach((h,i)=>{h.ctrl.getWorldPosition(h.wp);const side=((h.wp.x-cp.x)*rx+(h.wp.z-cp.z)*rz)>=0?1:-1;sh.set(cp.x+rx*0.15*side,cp.y-0.2,cp.z+rz*0.15*side);limb(arms[i],sh,h.wp);});
  for(const m of hammers){m.g.updateMatrixWorld(true);m.hw.set(0,0,-0.38);m.g.localToWorld(m.hw);const sp=m.hw.distanceTo(m.prev)/dt;m.prev.copy(m.hw);
   if(m.holder&&sp>2)for(const d of dummies){if(d.st==='idle'&&d.cd<=0&&m.hw.distanceTo(V(d.g.position.x,0.7,d.g.position.z))<0.5){
    d.cd=0.5;buzz(m.holder);
