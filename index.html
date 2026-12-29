@@ -44,7 +44,7 @@ const fur=M(0x5d4037);
 // body
 const head=new THREE.Group();scene.add(head);
 head.add(new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),fur));
-const sn=new THREE.Mesh(new THREE.SphereGeometry(0.07,12,8),M(0xc8a58a));sn.position.set(0,-0.03,-0.1);head.add(sn);
+const sn=new THREE.Mesh(new THREE.SphereGeometry(0.06,12,8),M(0xc8a58a));sn.scale.set(1.2,0.8,0.7);sn.position.set(0,-0.045,-0.095);head.add(sn);const ns=new THREE.Mesh(new THREE.SphereGeometry(0.02,8,6),M(0x222222));ns.scale.set(1.6,0.7,0.8);ns.position.set(0,-0.03,-0.135);head.add(ns);
 [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),fur);e.position.set(s*0.12,0,0);head.add(e);
  const y=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,6),M(0));y.position.set(s*0.045,0.03,-0.105);head.add(y);});
 function makeCrown(){const g=new THREE.Group();const gold=M(0xffd600);const ring=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.1,0.07,16,1,true),new THREE.MeshStandardMaterial({color:0xffd600,side:THREE.DoubleSide}));g.add(ring);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const p=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.09,6),gold);p.position.set(Math.cos(a)*0.11,0.07,Math.sin(a)*0.11);g.add(p);const j=new THREE.Mesh(new THREE.SphereGeometry(0.015,8,6),M([0xe53935,0x2196f3,0x43a047][i%3]));j.position.set(Math.cos(a)*0.11,0.125,Math.sin(a)*0.11);g.add(j);}return g;}
@@ -53,8 +53,8 @@ let hatObj=null;
 function setHat(){if(hatObj)head.remove(hatObj);hatObj=null;if(save.eh===1){hatObj=makeCrown();hatObj.position.y=0.17;}
  if(save.eh===2){hatObj=makeParty();hatObj.position.y=0.22;}if(hatObj)head.add(hatObj);}
 const tag=label(0.5,0.25,0);scene.add(tag);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.17,0.3,4,10),fur);scene.add(torso);
-const mkL=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.03,1,8),fur);scene.add(m);return m;};
+const torso=new THREE.Mesh(new THREE.SphereGeometry(0.22,18,14),fur);torso.scale.set(1.3,1.5,0.85);scene.add(torso);
+const mkL=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.035,1,10),fur);scene.add(m);return m;};
 const arms=[mkL(),mkL()];
 const UP=V(0,1,0),d3=V(0,0,0);
 function limb(m,a,b){d3.subVectors(b,a);const l=d3.length();if(l<0.001)return;m.position.copy(a).addScaledVector(d3,0.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(UP,d3.normalize());}
@@ -65,10 +65,10 @@ head.visible=false;tag.visible=false;
 const hands=[];
 for(let i=0;i<2;i++){const ctrl=renderer.xr.getController(i);const g=new THREE.Group();
  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.04,0.11),fur));
- for(let f=0;f<2;f++){const fg=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.011,0.09,8),fur);fg.rotation.x=Math.PI/2;fg.position.set(-0.036+f*0.024,-0.012,-0.095);g.add(fg);}
- const th=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.012,0.07,8),fur);th.rotation.z=Math.PI/2;th.position.set(0.07,0,-0.03);g.add(th);
+ const fingers=[];for(let f=0;f<2;f++){const pv=new THREE.Group();pv.position.set(0.02-f*0.04,0,-0.055);const f1=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.017,0.065,10),fur);f1.rotation.x=Math.PI/2;f1.position.z=-0.032;pv.add(f1);const pv2=new THREE.Group();pv2.position.z=-0.065;const f2=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.013,0.055,10),fur);f2.rotation.x=Math.PI/2;f2.position.z=-0.027;pv2.add(f2);pv.add(pv2);g.add(pv);fingers.push(pv,pv2);}
+ const tp=new THREE.Group();tp.position.set(0.055,0,-0.02);const th=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.015,0.07,10),fur);th.rotation.x=Math.PI/2;th.position.z=-0.03;tp.add(th);tp.rotation.y=-0.6;g.add(tp);
  ctrl.add(g);rig.add(ctrl);
- const h={ctrl,wp:V(0,0,0),pl:V(0,0,0),ready:false,gp:null};
+ const h={ctrl,wp:V(0,0,0),pl:V(0,0,0),ready:false,gp:null,fg:fingers,tp:tp,curl:0};
  ctrl.addEventListener('connected',e=>{h.gp=e.data.gamepad;});
  ctrl.addEventListener('squeezestart',()=>grab(h));ctrl.addEventListener('selectstart',()=>grab(h));
  ctrl.addEventListener('squeezeend',()=>drop(h));ctrl.addEventListener('selectend',()=>drop(h));
@@ -128,6 +128,7 @@ renderer.setAnimationLoop(()=>{
  for(const h of hands){const l=h.ctrl.position;
   if(h.ready){dl.copy(l).sub(h.pl);if(rig.position.y+l.y<0.95){push.add(dl);touching++;}}
   h.pl.copy(l);h.ready=true;h.ctrl.getWorldPosition(h.wp);
+  {const t=h.gp&&h.gp.buttons?Math.max((h.gp.buttons[0]||{}).value||0,(h.gp.buttons[1]||{}).value||0):0;h.curl+=(t-h.curl)*Math.min(1,dt*18);for(let q=0;q<h.fg.length;q+=2){h.fg[q].rotation.x=-0.25-1.15*h.curl;h.fg[q+1].rotation.x=-0.2-1.4*h.curl;}h.tp.rotation.y=-0.6+0.9*h.curl;}
   if(h.wp.distanceTo(crownD.position)<0.35&&crownCd<=0){crownCd=1;if(!save.hat.includes(1))save.hat.push(1);save.eh=save.eh===1?0:1;buzz(h);persist();redraw();}
   if(h.wp.distanceTo(tagD.position)<0.4&&tagCd<=0){tagCd=1;save.tg=!save.tg;buzz(h);persist();}
   h.pw=h.pw||h.wp.clone();const sp=h.wp.distanceTo(h.pw)/dt;h.pw.copy(h.wp);
@@ -145,7 +146,7 @@ renderer.setAnimationLoop(()=>{
  const hipY=Math.max(cp.y-0.7,0.3);
  
  const rx=Math.cos(yaw),rz=-Math.sin(yaw);
- hands.forEach((h,i)=>{const side=((h.wp.x-cp.x)*rx+(h.wp.z-cp.z)*rz)>=0?1:-1;sh.set(cp.x+rx*0.2*side,cp.y-0.22,cp.z+rz*0.2*side);limb(arms[i],sh,h.wp);});
+ hands.forEach((h,i)=>{h.ctrl.getWorldPosition(h.wp);const side=((h.wp.x-cp.x)*rx+(h.wp.z-cp.z)*rz)>=0?1:-1;sh.set(cp.x+rx*0.25*side,cp.y-0.22,cp.z+rz*0.25*side);limb(arms[i],sh,h.wp);});
  for(const m of hammers){m.g.updateMatrixWorld(true);m.hw.set(0,0,-0.38);m.g.localToWorld(m.hw);const sp=m.hw.distanceTo(m.prev)/dt;m.prev.copy(m.hw);
   if(m.holder&&sp>2)for(const d of dummies){if(d.st==='idle'&&d.cd<=0&&m.hw.distanceTo(V(d.g.position.x,0.7,d.g.position.z))<0.5){
    d.cd=0.5;buzz(m.holder);
@@ -157,3 +158,4 @@ renderer.setAnimationLoop(()=>{
  renderer.render(scene,camera);
 });
 </script></body></html>
+
