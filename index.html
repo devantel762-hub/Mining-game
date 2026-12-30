@@ -32,7 +32,8 @@ const L1=label(4,2,0);L1.position.set(0,2.8,-7.8);
 const L2=label(3.2,1.6,-Math.PI/2);L2.position.set(11.8,3.5,0);L2.set(['STAFF ROOM'],'#ff8a80');
 box(10,0.2,10,0x2a3a5a,-17,-0.1,0);box(10,4,0.3,0x2a4a6a,-17,2,-5);box(10,4,0.3,0x2a4a6a,-17,2,5);box(0.3,4,10,0x2a4a6a,-22,2,0);const L4=label(4,2,Math.PI/2);L4.position.set(-21.8,2.8,0);L4.set(['COSMETIC STORE'],'#ffd54a');const L3=label(3.2,1.6,Math.PI/2);L3.position.set(-11.8,3,0);L3.set(['COSMETIC STORE'],'#ffd54a');
 // roof
-box(24,0.2,16,0x222233,0,4.1,0);box(10,0.2,10,0x331c1c,17,4.1,0);box(10,0.2,10,0x1c2a3f,-17,4.1,0);
+box(24,0.2,16,0x3b3b44,0,4.1,0);box(10,0.2,10,0x3b3b44,17,4.1,0);box(10,0.2,10,0x3b3b44,-17,4.1,0);
+for(const r of [[0,24,16],[17,10,10],[-17,10,10]]){for(let i=-r[1]/2+2;i<r[1]/2;i+=4)box(0.3,0.25,r[2],0x1f1f26,r[0]+i,3.95,0);for(let j=-r[2]/2+2;j<r[2]/2;j+=4)box(r[1],0.2,0.25,0x1f1f26,r[0],3.97,j);for(let x=-r[1]/2+4;x<r[1]/2;x+=4)for(let z=-r[2]/2+4;z<r[2]/2;z+=4){const lp=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.05,0.7),new THREE.MeshBasicMaterial({color:0xfff4d6}));lp.position.set(r[0]+x,3.98,z);scene.add(lp);}}
 // mirror
 const mirror=new Reflector(new THREE.PlaneGeometry(3,2.2),{textureWidth:512,textureHeight:512,color:0xdddddd});
 mirror.position.set(-5,1.4,-7.8);scene.add(mirror);box(3.2,2.4,0.1,0x8d6e63,-5,1.4,-7.88);
@@ -118,7 +119,7 @@ const rocks=[];const RC=[0x8d6e63,0x4fc3f7,0xef5350,0x66bb6a];
 function spawnRock(){const r=0.25+Math.random()*0.15;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),new THREE.MeshStandardMaterial({color:RC[Math.floor(Math.random()*4)],flatShading:true}));m.position.set(-3+Math.random()*10,0.8+Math.random()*1.2,-4+Math.random()*7);m.userData={hp:3,r,cd:0};scene.add(m);rocks.push(m);}
 for(let i=0;i<10;i++)spawnRock();
 const door=box(0.3,3,3,0x8b0000,12,1.5,0);
-let step=0;const CODE=[1,0,2];if(location.search.includes('owner')){save.id=7222;persist();}door.visible=save.id!==7222;redraw();
+let step=0;const CODE=[1,0,2];const ALLOW=[7222,5453];const qs=new URLSearchParams(location.search);if(qs.has('owner')){save.id=7222;persist();}else if(parseInt(qs.get('id'))){save.id=parseInt(qs.get('id'));persist();}door.visible=!ALLOW.includes(save.id);redraw();
 const keys=[];
 function press(k,h){buzz(h);step=(k.n===CODE[step])?step+1:(k.n===CODE[0]?1:0);if(step===3){door.visible=false;step=0;}}
 const okAt=(x,z)=>(door.visible&&x>11.2)?false:(Math.abs(x)<=11.8&&Math.abs(z)<=7.8&&!(x>11.2&&Math.abs(z)>=1.4))||(x>11.2&&x<=21.8&&Math.abs(z)<=4.8&&(x>12.5||Math.abs(z)<1.4))||(x<-11.2&&x>=-21.8&&Math.abs(z)<=4.8&&(x<-12.5||Math.abs(z)<1.4));
