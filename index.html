@@ -68,8 +68,8 @@ head.visible=false;tag.visible=false;
 // hands
 const hands=[];
 for(let i=0;i<2;i++){const ctrl=renderer.xr.getController(i);const g=new THREE.Group();
- g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.04,0.11),fur));
- const fingers=[];for(let f=0;f<2;f++){const pv=new THREE.Group();pv.position.set(0.02-f*0.04,0,-0.055);const f1=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.017,0.065,10),fur);f1.rotation.x=Math.PI/2;f1.position.z=-0.032;pv.add(f1);const pv2=new THREE.Group();pv2.position.z=-0.065;const f2=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.013,0.055,10),fur);f2.rotation.x=Math.PI/2;f2.position.z=-0.027;pv2.add(f2);pv.add(pv2);g.add(pv);fingers.push(pv,pv2);}
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(0.11,0.035,0.12),fur));
+ const fingers=[];for(let f=0;f<2;f++){const pv=new THREE.Group();pv.position.set(0.02-f*0.04,0,-0.055);const f1=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.013,0.1,10),fur);f1.rotation.x=Math.PI/2;f1.position.z=-0.05;pv.rotation.y=f===0?0.12:-0.12;pv.add(f1);const pv2=new THREE.Group();pv2.position.z=-0.1;const f2=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.009,0.09,10),fur);f2.rotation.x=Math.PI/2;f2.position.z=-0.045;pv2.add(f2);pv.add(pv2);g.add(pv);fingers.push(pv,pv2);}
  const tp=new THREE.Group();tp.position.set(0.055,0,-0.02);const th=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.015,0.07,10),fur);th.rotation.x=Math.PI/2;th.position.z=-0.03;tp.add(th);tp.rotation.y=-0.6;g.add(tp);
  ctrl.add(g);rig.add(ctrl);
  const h={ctrl,wp:V(0,0,0),pl:V(0,0,0),ready:false,gp:null,fg:fingers,tp:tp,curl:0};
@@ -101,7 +101,7 @@ const hammers=[];
  g.position.set(15,1.05,a[2]);scene.add(g);
  const lb=label(1,0.5,-Math.PI/2);lb.position.set(14.7,1.7,a[2]);lb.set([a[0].toUpperCase()+' HAMMER'],'#ffab91');
  hammers.push({kind:a[0],g,home:g.position.clone(),holder:null,prev:V(0,0,0),hw:V(0,0,0)});});
-function grab(h){h.ctrl.getWorldPosition(h.wp);for(const m of hammers){if(!m.holder&&h.wp.distanceTo(m.g.getWorldPosition(d3))<0.45){h.ctrl.add(m.g);m.g.position.set(0,0,-0.05);m.g.rotation.set(0,0,0);m.holder=h;buzz(h);break;}}}
+function grab(h){h.ctrl.getWorldPosition(h.wp);for(const m of hammers){if(!m.holder&&!(save.id===5453&&m.kind==='ban')&&h.wp.distanceTo(m.g.getWorldPosition(d3))<0.45){h.ctrl.add(m.g);m.g.position.set(0,0,-0.05);m.g.rotation.set(0,0,0);m.holder=h;buzz(h);break;}}}
 function drop(h){for(const m of hammers)if(m.holder===h){scene.add(m.g);m.g.position.copy(m.home);m.g.rotation.set(0,0,0);m.holder=null;}}
 const dummies=[];
 [].forEach(z=>{const g=new THREE.Group();g.position.set(18,0,z);g.rotation.y=-Math.PI/2;scene.add(g);
@@ -120,7 +120,7 @@ const rocks=[];const RC=[0x8d6e63,0x4fc3f7,0xef5350,0x66bb6a];
 function spawnRock(){const r=0.25+Math.random()*0.15;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),new THREE.MeshStandardMaterial({color:RC[Math.floor(Math.random()*4)],flatShading:true}));m.position.set(-3+Math.random()*10,0.8+Math.random()*1.2,-4+Math.random()*7);m.userData={hp:3,r,cd:0};scene.add(m);rocks.push(m);}
 for(let i=0;i<10;i++)spawnRock();
 const door=box(0.3,3,3,0x8b0000,12,1.5,0);
-let step=0;const CODE=[1,0,2];const ALLOW=[7222,5453];const qs=new URLSearchParams(location.search);if(qs.has('owner')){save.id=7222;persist();}else if(parseInt(qs.get('id'))){save.id=parseInt(qs.get('id'));persist();}door.visible=!ALLOW.includes(save.id);redraw();
+let step=0;const CODE=[1,0,2];const ALLOW=[7222,5453];const qs=new URLSearchParams(location.search);if(qs.has('owner')){save.id=7222;persist();}else if(parseInt(qs.get('id'))){save.id=parseInt(qs.get('id'));persist();}if(save.id===5453){save.tg=false;if(save.eh===1)save.eh=0;}door.visible=!ALLOW.includes(save.id);redraw();
 const keys=[];
 function press(k,h){buzz(h);step=(k.n===CODE[step])?step+1:(k.n===CODE[0]?1:0);if(step===3){door.visible=false;step=0;}}
 const okAt=(x,z)=>(door.visible&&x>11.2)?false:(Math.abs(x)<=11.8&&Math.abs(z)<=7.8&&!(x>11.2&&Math.abs(z)>=1.4))||(x>11.2&&x<=21.8&&Math.abs(z)<=4.8&&(x>12.5||Math.abs(z)<1.4))||(x<-11.2&&x>=-21.8&&Math.abs(z)<=4.8&&(x<-12.5||Math.abs(z)<1.4));
@@ -132,11 +132,11 @@ renderer.setAnimationLoop(()=>{
  if(save.ef===4||FUR[save.ef][1]<0)fur.color.setHSL((now*0.0003)%1,0.9,0.55);else fur.color.setHex(FUR[save.ef][1]);
  crownCd-=dt;kbCd-=dt;tagCd-=dt;keys.forEach(k=>{k.cd-=dt;});stands.forEach(s=>{s.cd-=dt;if(s.it.c<0)s.d.material.color.setHSL((now*0.0003)%1,0.9,0.55);});
  for(const h of hands){const l=h.ctrl.position;
-  if(h.ready){dl.copy(l).sub(h.pl);if(rig.position.y+l.y<1.15){push.add(dl);touching++;}}
+  if(h.ready){dl.copy(l).sub(h.pl);if(rig.position.y+l.y<1.5){push.add(dl);touching++;}}
   h.pl.copy(l);h.ready=true;h.ctrl.getWorldPosition(h.wp);
   {const t=h.gp&&h.gp.buttons?Math.max((h.gp.buttons[0]||{}).value||0,(h.gp.buttons[1]||{}).value||0):0;h.curl+=(t-h.curl)*Math.min(1,dt*18);for(let q=0;q<h.fg.length;q+=2){h.fg[q].rotation.x=-0.25-1.15*h.curl;h.fg[q+1].rotation.x=-0.2-1.4*h.curl;}h.tp.rotation.y=-0.6+0.9*h.curl;}
-  if(h.wp.distanceTo(crownD.position)<0.35&&crownCd<=0){crownCd=1;if(!save.hat.includes(1))save.hat.push(1);save.eh=save.eh===1?0:1;buzz(h);persist();redraw();}
-  if(h.wp.distanceTo(tagD.position)<0.4&&tagCd<=0){tagCd=1;save.tg=!save.tg;if(save.tg)save.tg2=false;buzz(h);persist();redraw();}
+  if(save.id!==5453&&h.wp.distanceTo(crownD.position)<0.35&&crownCd<=0){crownCd=1;if(!save.hat.includes(1))save.hat.push(1);save.eh=save.eh===1?0:1;buzz(h);persist();redraw();}
+  if(save.id!==5453&&h.wp.distanceTo(tagD.position)<0.4&&tagCd<=0){tagCd=1;save.tg=!save.tg;if(save.tg)save.tg2=false;buzz(h);persist();redraw();}
   if(h.wp.distanceTo(tag2D.position)<0.4&&tagCd<=0){tagCd=1;save.tg2=!save.tg2;if(save.tg2)save.tg=false;buzz(h);persist();redraw();}
   kbTouch(h.wp,h);h.pw=h.pw||h.wp.clone();const sp=h.wp.distanceTo(h.pw)/dt;h.pw.copy(h.wp);
   for(let i=rocks.length-1;i>=0;i--){const rk=rocks[i];rk.userData.cd-=dt;if(sp>1.5&&rk.userData.cd<=0&&h.wp.distanceTo(rk.position)<rk.userData.r+0.12){rk.userData.hp--;rk.userData.cd=0.3;rk.scale.multiplyScalar(0.85);buzz(h);if(rk.userData.hp<=0){scene.remove(rk);rocks.splice(i,1);save.coins+=5;persist();redraw();setTimeout(spawnRock,1500);}}}
