@@ -100,7 +100,7 @@ const hammers=[];
 function grab(h){h.ctrl.getWorldPosition(h.wp);for(const m of hammers){if(!m.holder&&h.wp.distanceTo(m.g.getWorldPosition(d3))<0.45){h.ctrl.add(m.g);m.g.position.set(0,0,-0.05);m.g.rotation.set(0,0,0);m.holder=h;buzz(h);break;}}}
 function drop(h){for(const m of hammers)if(m.holder===h){scene.add(m.g);m.g.position.copy(m.home);m.g.rotation.set(0,0,0);m.holder=null;}}
 const dummies=[];
-[-2,2].forEach(z=>{const g=new THREE.Group();g.position.set(18,0,z);g.rotation.y=-Math.PI/2;scene.add(g);
+[].forEach(z=>{const g=new THREE.Group();g.position.set(18,0,z);g.rotation.y=-Math.PI/2;scene.add(g);
  const b=new THREE.Group();const bd=new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.5,4,10),M(0x777788));bd.position.y=0.55;b.add(bd);
  const hd2=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),M(0x777788));hd2.position.y=1.2;b.add(hd2);g.add(b);
  const lb=label(0.6,0.3,0);lb.position.set(0,1.6,0);g.add(lb);
