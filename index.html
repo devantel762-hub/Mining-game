@@ -16,7 +16,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1a2e);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,80);
 scene.add(new THREE.HemisphereLight(0xffffff,0x555577,1.4));
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);
-const vel=V(0,0,0);let eyeDrop=0,calN=0;
+const vel=V(0,0,0);let eyeDrop=0.6,calN=0;const ex=V(0,0,0);
 function box(w,h,d,c,x,y,z){c=({2964013:0xd9b38c,3816010:0x8b5a2b,3881796:0x6b4a32,2039590:0x4a2f1b}[c]??c);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);scene.add(m);
 if(!box.tx)box.tx=[0,1].map(wall=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d');q.fillStyle='#ececec';q.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=190+Math.random()*65|0;q.fillStyle='rgb('+v+','+v+','+v+')';q.fillRect(Math.random()*256,Math.random()*256,3,wall?9:3);}if(wall)for(let i=0;i<256;i+=64){q.fillStyle='#a8a8a8';q.fillRect(i,0,4,256);q.fillStyle='#fff';q.fillRect(i+4,0,2,256);}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;});
 if(Math.max(w,h,d)>0.6){const wall=h>=2.5,t=box.tx[wall?1:0].clone();t.repeat.set(Math.max(0.5,(wall?Math.max(w,d):w)/2),Math.max(0.5,(wall?h:Math.max(h,d))/2));m.material.map=t;m.material.roughness=0.8;}return m;}
@@ -179,7 +179,7 @@ let la=false,fly=false,menuOn=false,bdCd=0,yWas=false;
 
 
 const rv=V(0,0,0),lp=V(0,0,0);
-function reach(h){const g=h.ctrl.children[0];h.ctrl.getWorldPosition(h.wp);camera.getWorldPosition(rv);rv.y-=0.25;rv.subVectors(h.wp,rv).multiplyScalar(la?0.8:0.3);h.wp.add(rv);lp.copy(h.wp);h.ctrl.worldToLocal(lp);g.position.copy(lp);}
+function reach(h){const g=h.ctrl.children[0];h.ctrl.getWorldPosition(h.wp);camera.getWorldPosition(rv);rv.y-=0.25;rv.subVectors(h.wp,rv).multiplyScalar(0);h.wp.add(rv);lp.copy(h.wp);h.ctrl.worldToLocal(lp);g.position.copy(lp);}
 function modTick(dt){bdCd-=dt;const staff=ALLOW.includes(save.id)&&save.id!==2486;
 if(bdCd>0)return;for(const h of hands){for(const b of BDG)if((staff||(save.id===2486&&b.n==='ADMIN'))&&h.wp.distanceTo(b.m.position)<0.3){save.bd=save.bd===b.n?'':b.n;if(save.bd){save.tg=false;save.tg2=false;save.cc=false;}bdCd=1;buzz(h);persist();redraw();return;}
 }}
@@ -302,8 +302,8 @@ renderer.setAnimationLoop(()=>{
  if(save.ef===4||FUR[save.ef][1]<0)fur.color.setHSL((now*0.0003)%1,0.9,0.55);else fur.color.setHex(FUR[save.ef][1]);
  crownCd-=dt;kbCd-=dt;tagCd-=dt;keys.forEach(k=>{k.cd-=dt;});stands.forEach(s=>{s.cd-=dt;if(s.it.c<0)s.d.material.color.setHSL((now*0.0003)%1,0.9,0.55);});
  for(const h of hands){const l=h.ctrl.position;
-  if(h.ready){dl.copy(l).sub(h.pl);if(l.y<camera.position.y-0.1&&cp.z<20){push.add(dl);touching++;}}
-  h.pl.copy(l);h.ready=true;reach(h);
+  reach(h);rig.updateMatrixWorld(true);ex.copy(h.wp);rig.worldToLocal(ex);if(h.ready){dl.copy(ex).sub(h.pl);if(h.wp.y<floorAt(h.wp.x,h.wp.z)+0.12&&cp.z<20){push.add(dl);touching++;}}
+  h.pl.copy(ex);h.ready=true;
   {const t=h.gp&&h.gp.buttons?Math.max((h.gp.buttons[0]||{}).value||0,(h.gp.buttons[1]||{}).value||0):0;h.curl+=(t-h.curl)*Math.min(1,dt*18);for(let q=0;q<h.fg.length;q+=2){h.fg[q].rotation.x=-0.25-1.15*h.curl;h.fg[q+1].rotation.x=-0.2-1.4*h.curl;}h.tp.rotation.y=-0.6+0.9*h.curl;}
   if(save.id!==5453&&save.id!==2486&&h.wp.distanceTo(crownD.position)<0.35&&crownCd<=0){crownCd=1;if(!save.hat.includes(1))save.hat.push(1);save.eh=save.eh===1?0:1;buzz(h);persist();redraw();}
   if(save.id!==5453&&save.id!==2486&&h.wp.distanceTo(tagD.position)<0.4&&tagCd<=0){tagCd=1;save.tg=!save.tg;if(save.tg)save.tg2=false;buzz(h);persist();redraw();}
@@ -312,10 +312,10 @@ renderer.setAnimationLoop(()=>{
   for(let i=rocks.length-1;i>=0;i--){const rk=rocks[i];rk.userData.cd-=dt;if(sp>1.5&&rk.userData.cd<=0&&(rk.userData.need||1)<=1+Math.floor((save.mined||0)/10)&&h.wp.distanceTo(rk.position)<rk.userData.r+0.12){rk.userData.hp--;rk.userData.cd=0.3;rk.scale.multiplyScalar(0.85);buzz(h);if(rk.userData.hp<=0){scene.remove(rk);rocks.splice(i,1);const u=rk.userData;save.coins+=u.val||5;save.mined=(save.mined||0)+1;persist();redraw();if(u.mine)setTimeout(()=>spawnOre(u.tier),3000);else setTimeout(spawnRock,1500);}}}
   for(const s of stands)if(s.cd<=0&&h.wp.distanceTo(s.pos)<0.3){s.cd=1;touch(s,h);}
   for(const k of keys)if(k.cd<=0&&h.wp.distanceTo(k.position)<0.2){k.cd=1;press(k,h);}}
- if(touching>0){push.multiplyScalar(-(la?3:1.8)/touching);push.applyQuaternion(rig.quaternion);push.y=0;const vy=vel.y-9.8*dt;rig.position.add(push);vel.copy(push).multiplyScalar(1/dt);if(vel.length()>12)vel.setLength(12);vel.y=vy;rig.position.y+=vy*dt;}
+ if(touching>0){push.multiplyScalar(-3.2/touching);push.applyQuaternion(rig.quaternion);push.y=0;const vy=vel.y-9.8*dt;rig.position.add(push);vel.copy(push).multiplyScalar(1/dt);if(vel.length()>12)vel.setLength(12);vel.y=vy;rig.position.y+=vy*dt;}
  else{vel.y-=9.8*dt;rig.position.addScaledVector(vel,dt);}
  if(rig.position.y+camera.position.y>3.8){rig.position.y=3.8-camera.position.y;if(vel.y>0)vel.y=0;}
- const rh=hands.find(x=>x.hd==='right');if(rh&&rh.gp&&rh.gp.buttons[5]&&rh.gp.buttons[5].pressed)calN=0;if(renderer.xr.isPresenting&&calN<30&&camera.position.y>0.5&&++calN===30)eyeDrop=Math.max(0,camera.position.y-1.1);const g=floorAt(cp.x,cp.z)-eyeDrop;if(rig.position.y<g){rig.position.y=g;if(vel.y<0)vel.y=0;if(touching===0){vel.x*=0.9;vel.z*=0.9;}}
+ const rh=hands.find(x=>x.hd==='right');if(rh&&rh.gp&&rh.gp.buttons[5]&&rh.gp.buttons[5].pressed)calN=0;if(false)eyeDrop=Math.max(0,camera.position.y-1.1);const g=floorAt(cp.x,cp.z)-eyeDrop;if(rig.position.y<g){rig.position.y=g;if(vel.y<0)vel.y=0;if(touching===0){vel.x*=0.9;vel.z*=0.9;}}
  rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(!okAt(d3.x,d3.z)){const nx=rig.position.x,nz=rig.position.z;rig.position.x=px;rig.position.z=pz;rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(okAt(d3.x,d3.z)){vel.x=0;vel.z=0;}else{rig.position.x=nx;rig.position.z=nz;}}
  rig.updateMatrixWorld(true);
  camera.getWorldPosition(cp);camera.getWorldQuaternion(cq);eu.setFromQuaternion(cq);const yaw=eu.y;
