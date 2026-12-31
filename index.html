@@ -16,7 +16,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1a2e);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,80);
 scene.add(new THREE.HemisphereLight(0xffffff,0x555577,1.4));
 const rig=new THREE.Group();rig.add(camera);scene.add(rig);
-const vel=V(0,0,0);let eyeDrop=0.6,calN=0;const ex=V(0,0,0);
+const vel=V(0,0,0);let eyeDrop=0,calN=0;const ex=V(0,0,0);
 function box(w,h,d,c,x,y,z){c=({2964013:0xd9b38c,3816010:0x8b5a2b,3881796:0x6b4a32,2039590:0x4a2f1b}[c]??c);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);scene.add(m);
 if(!box.tx)box.tx=[0,1].map(wall=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d');q.fillStyle='#ececec';q.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=190+Math.random()*65|0;q.fillStyle='rgb('+v+','+v+','+v+')';q.fillRect(Math.random()*256,Math.random()*256,3,wall?9:3);}if(wall)for(let i=0;i<256;i+=64){q.fillStyle='#a8a8a8';q.fillRect(i,0,4,256);q.fillStyle='#fff';q.fillRect(i+4,0,2,256);}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;});
 if(Math.max(w,h,d)>0.6){const wall=h>=2.5,t=box.tx[wall?1:0].clone();t.repeat.set(Math.max(0.5,(wall?Math.max(w,d):w)/2),Math.max(0.5,(wall?h:Math.max(h,d))/2));m.material.map=t;m.material.roughness=0.8;}return m;}
@@ -315,7 +315,7 @@ renderer.setAnimationLoop(()=>{
  if(touching>0){push.multiplyScalar(-3.2/touching);push.applyQuaternion(rig.quaternion);push.y=0;const vy=vel.y-9.8*dt;rig.position.add(push);vel.copy(push).multiplyScalar(1/dt);if(vel.length()>12)vel.setLength(12);vel.y=vy;rig.position.y+=vy*dt;}
  else{vel.y-=9.8*dt;rig.position.addScaledVector(vel,dt);}
  if(rig.position.y+camera.position.y>3.8){rig.position.y=3.8-camera.position.y;if(vel.y>0)vel.y=0;}
- const rh=hands.find(x=>x.hd==='right');if(rh&&rh.gp&&rh.gp.buttons[5]&&rh.gp.buttons[5].pressed)calN=0;if(false)eyeDrop=Math.max(0,camera.position.y-1.1);const g=floorAt(cp.x,cp.z)-eyeDrop;if(rig.position.y<g){rig.position.y=g;if(vel.y<0)vel.y=0;if(touching===0){vel.x*=0.9;vel.z*=0.9;}}
+ const rh=hands.find(x=>x.hd==='right');if(rh&&rh.gp&&rh.gp.buttons[5]&&rh.gp.buttons[5].pressed)calN=0;if(renderer.xr.isPresenting&&calN<45&&++calN===45)eyeDrop=camera.position.y-0.9;const g=floorAt(cp.x,cp.z)-eyeDrop;if(rig.position.y<g){rig.position.y=g;if(vel.y<0)vel.y=0;if(touching===0){vel.x*=0.9;vel.z*=0.9;}}
  rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(!okAt(d3.x,d3.z)){const nx=rig.position.x,nz=rig.position.z;rig.position.x=px;rig.position.z=pz;rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(okAt(d3.x,d3.z)){vel.x=0;vel.z=0;}else{rig.position.x=nx;rig.position.z=nz;}}
  rig.updateMatrixWorld(true);
  camera.getWorldPosition(cp);camera.getWorldQuaternion(cq);eu.setFromQuaternion(cq);const yaw=eu.y;
