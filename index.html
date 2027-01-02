@@ -379,3 +379,46 @@ function simonTick(dt){tpCd-=dt;if(save.id!==2758){camera.getWorldPosition(d3);i
  for(const h of hands){if(recCd<=0&&h.wp.distanceTo(ccD.position)<0.4){recCd=1;save.cc=!save.cc;if(save.cc){save.tg=false;save.tg2=false;}buzz(h);persist();redraw();}
 if(recCd<=0&&h.wp.distanceTo(recB.position)<0.3){recCd=1;recOn=!recOn;recL.material.color.setHex(recOn?0xff1744:0x550000);buzz(h);}if(tpCd<=0){if(h.wp.distanceTo(goB.position)<0.4){buzz(h);tp(0,32.7);}else if(h.wp.distanceTo(exitB.position)<0.4){buzz(h);tp(-7,18);}else if(h.wp.distanceTo(startB.position)<0.4){buzz(h);tpCd=1;quizStart();}}}}
 
+let turned=false;const tc1=V(0,0,0),tc2=V(0,0,0);
+function turnTick(){const lh=hands.find(x=>x.hd==='left');if(lh&&lh.gp&&lh.gp.buttons&&lh.gp.buttons[4]){const pr=lh.gp.buttons[4].pressed;if(pr&&!lh.xp&&micS){micS.getAudioTracks().forEach(t=>{t.enabled=!t.enabled;});const on=micS.getAudioTracks()[0]&&micS.getAudioTracks()[0].enabled;say('Mic '+(on?'ON':'MUTED'),room?'ROOM '+room:' ');}lh.xp=pr;}const h=hands.find(x=>x.hd==='right');if(!h||!h.gp||!h.gp.axes)return;const a=h.gp.axes;const ax=Math.abs(a[2]||0)>Math.abs(a[0]||0)?(a[2]||0):(a[0]||0);if(Math.abs(ax)<0.5){turned=false;return;}if(turned)return;turned=true;rig.updateMatrixWorld(true);camera.getWorldPosition(tc1);rig.rotation.y-=Math.sign(ax)*Math.PI/6;rig.updateMatrixWorld(true);camera.getWorldPosition(tc2);rig.position.add(tc1.sub(tc2));}
+const push=V(0,0,0),dl=V(0,0,0),cp=V(0,0,0),cq=new THREE.Quaternion(),eu=new THREE.Euler(0,0,0,'YXZ'),sh=V(0,0,0),fw=V(0,0,0);
+let last=performance.now();
+renderer.setAnimationLoop(()=>{
+ const now=performance.now();const dt=Math.min(Math.max((now-last)/1000,0.001),0.05);last=now;
+ const px=rig.position.x,pz=rig.position.z;push.set(0,0,0);let touching=0;
+ if(save.ef===4||FUR[save.ef][1]<0)fur.color.setHSL((now*0.0003)%1,0.9,0.55);else fur.color.setHex(FUR[save.ef][1]);
+ crownCd-=dt;kbCd-=dt;tagCd-=dt;keys.forEach(k=>{k.cd-=dt;});stands.forEach(s=>{s.cd-=dt;if(s.it.c<0)s.d.material.color.setHSL((now*0.0003)%1,0.9,0.55);});
+ for(const h of hands){const l=h.ctrl.position;
+  reach(h);rig.updateMatrixWorld(true);ex.copy(h.wp);rig.worldToLocal(ex);if(h.ready){dl.copy(ex).sub(h.pl);const on=h.wp.y<floorAt(h.wp.x,h.wp.z)+0.3;if(on&&!h.on)buzz(h);h.on=on;if(on&&cp.z<20){push.add(dl);touching++;}}
+  h.pl.copy(ex);h.ready=true;
+  {const t=h.gp&&h.gp.buttons?Math.max((h.gp.buttons[0]||{}).value||0,(h.gp.buttons[1]||{}).value||0):0;h.curl+=(t-h.curl)*Math.min(1,dt*18);for(let q=0;q<h.fg.length;q+=2){h.fg[q].rotation.x=-0.25-1.15*h.curl;h.fg[q+1].rotation.x=-0.2-1.4*h.curl;}h.tp.rotation.y=-0.6+0.9*h.curl;}
+  if(save.id!==5453&&save.id!==2486&&h.wp.distanceTo(crownD.position)<0.35&&crownCd<=0){crownCd=1;if(!save.hat.includes(1))save.hat.push(1);save.eh=save.eh===1?0:1;buzz(h);persist();redraw();}
+  if(save.id!==5453&&save.id!==2486&&h.wp.distanceTo(tagD.position)<0.4&&tagCd<=0){tagCd=1;save.tg=!save.tg;if(save.tg)save.tg2=false;buzz(h);persist();redraw();}
+  if(save.id!==2486&&h.wp.distanceTo(tag2D.position)<0.4&&tagCd<=0){tagCd=1;save.tg2=!save.tg2;if(save.tg2)save.tg=false;buzz(h);persist();redraw();}
+  kbTouch(h.wp,h);h.pw=h.pw||h.wp.clone();const sp=h.wp.distanceTo(h.pw)/dt;h.pw.copy(h.wp);
+  for(let i=rocks.length-1;i>=0;i--){const rk=rocks[i];rk.userData.cd-=dt;if(sp>1.5&&rk.userData.cd<=0&&(rk.userData.need||1)<=1+Math.floor((save.mined||0)/10)&&h.wp.distanceTo(rk.position)<rk.userData.r+0.12){rk.userData.hp--;rk.userData.cd=0.3;rk.scale.multiplyScalar(0.85);buzz(h);if(rk.userData.hp<=0){scene.remove(rk);rocks.splice(i,1);const u=rk.userData;save.coins+=u.val||5;save.mined=(save.mined||0)+1;persist();redraw();if(u.mine)setTimeout(()=>spawnOre(u.tier),3000);else setTimeout(spawnRock,1500);}}}
+  for(const s of stands)if(s.cd<=0&&h.wp.distanceTo(s.pos)<0.3){s.cd=1;touch(s,h);}
+  for(const k of keys)if(k.cd<=0&&h.wp.distanceTo(k.position)<0.2){k.cd=1;press(k,h);}}
+ if(touching>0){push.multiplyScalar(-3.2/touching);push.applyQuaternion(rig.quaternion);push.y=0;const vy=vel.y-9.8*dt;rig.position.add(push);vel.copy(push).multiplyScalar(1/dt);if(vel.length()>12)vel.setLength(12);vel.y=vy;rig.position.y+=vy*dt;}
+ else{vel.y-=9.8*dt;rig.position.addScaledVector(vel,dt);}
+ if(rig.position.y+camera.position.y>3.8){rig.position.y=3.8-camera.position.y;if(vel.y>0)vel.y=0;}
+ const rh=hands.find(x=>x.hd==='right');if(rh&&rh.gp&&rh.gp.buttons[5]&&rh.gp.buttons[5].pressed)calN=0;if(renderer.xr.isPresenting&&calN<45&&++calN===45)eyeDrop=camera.position.y-0.9;const g=floorAt(cp.x,cp.z)-eyeDrop;if(rig.position.y<g){rig.position.y=g;if(vel.y<0)vel.y=0;if(touching===0){vel.x*=0.9;vel.z*=0.9;}}
+ rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(!okAt(d3.x,d3.z)){const nx=rig.position.x,nz=rig.position.z;rig.position.x=px;rig.position.z=pz;rig.updateMatrixWorld(true);camera.getWorldPosition(d3);if(okAt(d3.x,d3.z)){vel.x=0;vel.z=0;}else{rig.position.x=nx;rig.position.z=nz;}}
+ rig.updateMatrixWorld(true);
+ camera.getWorldPosition(cp);camera.getWorldQuaternion(cq);eu.setFromQuaternion(cq);const yaw=eu.y;
+ head.position.copy(cp);head.quaternion.copy(cq);tag.position.set(cp.x,cp.y+0.3,cp.z);tag.rotation.y=yaw;
+ torso.position.set(cp.x,cp.y-0.42,cp.z);torso.rotation.y=yaw;
+ const hipY=Math.max(cp.y-0.7,0.3);
+ 
+ const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ hands.forEach((h,i)=>{reach(h);const side=((h.wp.x-cp.x)*rx+(h.wp.z-cp.z)*rz)>=0?1:-1;sh.set(cp.x+rx*0.15*side,cp.y-0.2,cp.z+rz*0.15*side);limb(arms[i],sh,h.wp);});
+ for(const m of hammers){m.g.updateMatrixWorld(true);m.hw.set(0,0,-0.38);m.g.localToWorld(m.hw);const sp=m.hw.distanceTo(m.prev)/dt;m.prev.copy(m.hw);
+  if(m.holder&&sp>2)for(const d of dummies){if(d.st==='idle'&&d.cd<=0&&m.hw.distanceTo(V(d.g.position.x,0.7,d.g.position.z))<0.5){
+   d.cd=0.5;buzz(m.holder);
+   if(m.kind==='kick'){d.st='kicked';d.t=2.5;d.v.set(d.g.position.x-m.hw.x,0,d.g.position.z-m.hw.z).normalize().multiplyScalar(6);d.v.y=4;d.lb.set(['KICKED'],'#ffb300');}
+   else{d.st='banned';d.t=3;d.b.visible=false;d.lb.set(['BANNED'],'#ff5252');}}}}
+ 
+ shadow.position.set(cp.x,floorAt(cp.x,cp.z)+0.04,cp.z);netTick(dt);simonTick(dt);mineTick();spiderTick(dt);modTick(dt);chainTick(dt);accTick(dt);splashTick(dt);turnTick();
+ draw(dt);
+});
+</script></body></html>
